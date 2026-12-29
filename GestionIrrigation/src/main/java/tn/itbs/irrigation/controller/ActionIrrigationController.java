@@ -13,17 +13,18 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.itbs.irrigation.entities.ActionIrrigation;
 import tn.itbs.irrigation.entities.Decision;
 import tn.itbs.irrigation.services.ActionIrrigationService;
-
+import tn.itbs.irrigation.services.EvaluationService;
 @RestController
 @RequestMapping("/action")
 public class ActionIrrigationController {
 
 	@Autowired
 	private ActionIrrigationService actionServ;
-
+	@Autowired
+	private EvaluationService evaluationServ;
 	@PostMapping("/evaluer/{parcelleId}")
-	public Decision evaluer(@PathVariable int parcelleId, @RequestParam double humidite) {
-		return actionServ.evaluer(parcelleId, humidite);
+	public Decision evaluer(@PathVariable int parcelleId) {
+		return evaluationServ.evaluer(parcelleId);
 	}
 
 	@GetMapping("/parcelle/{parcelleId}")
