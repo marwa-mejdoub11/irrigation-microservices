@@ -52,4 +52,16 @@ public class RabbitConfig {
 	public MessageConverter messageConverter() {
 		return new JacksonJsonMessageConverter();
 	}
+	@Bean
+	public Queue stressQueue() {
+		return QueueBuilder.durable("irrigation.stress")
+				.deadLetterExchange("irrigation.dlx")
+				.deadLetterRoutingKey("mesures.dlq")
+				.build();
+	}
+
+	@Bean
+	public Binding stressBinding() {
+		return BindingBuilder.bind(stressQueue()).to(mesuresExchange()).with("stress.olivier.v1");
+	}
 }
