@@ -13,4 +13,5 @@ public interface ActionIrrigationRepository extends JpaRepository<ActionIrrigati
 	Optional<ActionIrrigation> findFirstByParcelleIdAndStatut(int parcelleId, StatutAction statut);
 
 	List<ActionIrrigation> findByParcelleIdOrderByDateDebutDesc(int parcelleId);
+	List<ActionIrrigation> findByStatut(StatutAction statut);
 }

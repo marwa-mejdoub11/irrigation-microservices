@@ -1,5 +1,6 @@
 package tn.itbs.irrigation.services;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -7,13 +8,13 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
 import jakarta.transaction.Transactional;
 import tn.itbs.irrigation.entities.ActionIrrigation;
 import tn.itbs.irrigation.entities.Decision;
 import tn.itbs.irrigation.entities.Parcelle;
 import tn.itbs.irrigation.entities.StatutAction;
 import tn.itbs.irrigation.repositories.ActionIrrigationRepository;
+import tn.itbs.irrigation.repositories.ParcelleRepository;
 
 @Service
 public class ActionIrrigationService {
@@ -22,7 +23,8 @@ public class ActionIrrigationService {
 	private ActionIrrigationRepository actionRepo;
 	@Autowired
 	private ParcelleService parcelleServ;
-
+	@Autowired
+	private ParcelleRepository parcelleRepo;
 	// La règle d'hystérésis
 	public Decision decider(double humidite, boolean enCours, double min, double max) {
 		if (!enCours && humidite < min) {
@@ -85,5 +87,23 @@ public class ActionIrrigationService {
 		}
 		LocalDateTime finDelai = actions.get(0).getDateFin().plusMinutes(p.getDelaiMinEntreArrosages());
 		return LocalDateTime.now().isAfter(finDelai);
+	}
+	// Sécurité : arrête les arrosages qui dépassent la durée maximale
+	@Transactional
+	public int arreterTropLongs() {
+		int nombre = 0;
+		for (ActionIrrigation a : actionRepo.findByStatut(StatutAction.EN_COURS)) {
+			Optional<Parcelle> p = parcelleRepo.findById(a.getParcelleId());
+			if (p.isEmpty()) {
+				continue;
+			}
+			LocalDateTime limite = a.getDateDebut().plusMinutes(p.get().getDureeMaxArrosage());
+			if (LocalDateTime.now().isAfter(limite)) {
+				a.setMotif(a.getMotif() + ", arrêt après la durée maximale");
+				arreter(p.get(), a, StatutAction.INTERROMPUE);
+				nombre++;
+			}
+		}
+		return nombre;
 	}
 }
