@@ -1,0 +1,6 @@
+nav { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; padding: 16px 24px; background: #3f5a2a; color: #fff; }
+nav strong { margin-right: 16px; font-size: 18px; }
+nav a { padding: 4px 0; color: #e6edda; text-decoration: none; border-bottom: 2px solid transparent; }
+nav a:hover, nav a.actif { color: #fff; border-bottom-color: #c9d8a8; }
+
+main { max-width: 900px; margin: 32px auto; padding: 0 16px; }

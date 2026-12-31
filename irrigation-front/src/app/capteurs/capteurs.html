@@ -1,0 +1,99 @@
+<div class="titre-page">
+  <h1>Capteurs</h1>
+  <button (click)="ajouter()">Ajouter un capteur</button>
+</div>
+
+@if (succes()) { <p class="message ok">{{ succes() }}</p> }
+@if (erreur()) { <p class="message erreur">{{ erreur() }}</p> }
+
+@if (formulaire(); as c) {
+  <form #f="ngForm" (ngSubmit)="enregistrer(c)">
+    <h2>{{ nouveau() ? 'Nouveau capteur' : 'Modifier le capteur ' + c.id }}</h2>
+    <div class="champs">
+      <label>Type
+        <select name="type" [(ngModel)]="c.type">
+          <option value="HUMIDITE">Humidité</option>
+          <option value="TEMPERATURE">Température</option>
+        </select>
+      </label>
+      <label>Localisation
+        <input name="localisation" [(ngModel)]="c.localisation" required>
+      </label>
+      <label>État
+        <select name="etat" [(ngModel)]="c.etat">
+          <option value="ACTIF">Actif</option>
+          <option value="INACTIF">Inactif</option>
+          <option value="EN_PANNE">En panne</option>
+        </select>
+      </label>
+      <label>Date d'installation
+        <input name="date" type="date" [(ngModel)]="c.dateInstallation" required>
+      </label>
+      <label>Parcelle
+        <select name="parcelle" [(ngModel)]="c.parcelleId">
+          @for (p of parcelles(); track p.id) {
+            <option [ngValue]="p.id">{{ p.nom }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <div class="boutons">
+      <button type="submit" [disabled]="f.invalid">Enregistrer</button>
+      <button type="button" class="secondaire" (click)="formulaire.set(null)">Annuler</button>
+    </div>
+  </form>
+}
+
+<div class="tableau">
+  <table>
+    <thead>
+      <tr>
+        <th>N°</th>
+        <th>Type</th>
+        <th>Localisation</th>
+        <th>État</th>
+        <th>Parcelle</th>
+        <th>Installé le</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (c of capteurs(); track c.id) {
+        <tr>
+          <td>{{ c.id }}</td>
+          <td>{{ types[c.type] }}</td>
+          <td>{{ c.localisation }}</td>
+          <td>{{ etats[c.etat] }}</td>
+          <td>{{ nomParcelle(c.parcelleId) }}</td>
+          <td>{{ c.dateInstallation | date:'dd/MM/yyyy' }}</td>
+          <td class="actions">
+            <button class="secondaire" (click)="modifier(c)">Modifier</button>
+            <button class="danger" (click)="supprimer(c)">Supprimer</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7">Aucun capteur. Ajoutez le premier.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<form #s="ngForm" (ngSubmit)="simuler()">
+  <h2>Simuler une mesure</h2>
+  <div class="champs">
+    <label>Capteur
+      <select name="capteur" [(ngModel)]="capteurChoisi" required>
+        <option [ngValue]="null" disabled>Choisir un capteur</option>
+        @for (c of capteurs(); track c.id) {
+          <option [ngValue]="c">N° {{ c.id }}, {{ nomParcelle(c.parcelleId) }}</option>
+        }
+      </select>
+    </label>
+    <label>Valeur
+      <input name="valeur" type="number" min="0" max="100" step="0.1" [(ngModel)]="valeur" required>
+    </label>
+  </div>
+  <div class="boutons">
+    <button type="submit" [disabled]="s.invalid">Envoyer la mesure</button>
+  </div>
+</form>
