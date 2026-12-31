@@ -36,3 +36,11 @@ export interface AlerteStress {
   dateAlerte: string;
   message: string;
 }
+export interface Capteur {
+  id: number;
+  type: 'HUMIDITE' | 'TEMPERATURE';
+  localisation: string;
+  etat: 'ACTIF' | 'INACTIF' | 'EN_PANNE';
+  dateInstallation: string;
+  parcelleId: number;
+}

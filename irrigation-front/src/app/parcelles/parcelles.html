@@ -1,0 +1,74 @@
+<div class="titre-page">
+  <h1>Parcelles</h1>
+  <button (click)="ajouter()">Ajouter une parcelle</button>
+</div>
+
+@if (succes()) { <p class="message ok">{{ succes() }}</p> }
+@if (erreur()) { <p class="message erreur">{{ erreur() }}</p> }
+
+@if (formulaire(); as p) {
+  <form #f="ngForm" (ngSubmit)="enregistrer(p)">
+    <h2>{{ nouvelle() ? 'Nouvelle parcelle' : 'Modifier la parcelle' }}</h2>
+    <div class="champs">
+      <label>Nom
+        <input name="nom" [(ngModel)]="p.nom" required>
+      </label>
+      <label>Superficie (ha)
+        <input name="superficie" type="number" min="0.1" step="0.1" [(ngModel)]="p.superficie" required>
+      </label>
+      <label>Seuil min (%)
+        <input name="min" type="number" min="0" max="100" [(ngModel)]="p.seuilHumiditeMin" required>
+      </label>
+      <label>Seuil max (%)
+        <input name="max" type="number" min="0" max="100" [(ngModel)]="p.seuilHumiditeMax" required>
+      </label>
+      <label>Débit (m³/h)
+        <input name="debit" type="number" min="0.1" step="0.1" [(ngModel)]="p.debit" required>
+      </label>
+      <label>Durée maximale (min)
+        <input name="duree" type="number" min="1" [(ngModel)]="p.dureeMaxArrosage" required>
+      </label>
+      <label>Délai entre deux arrosages (min)
+        <input name="delai" type="number" min="0" [(ngModel)]="p.delaiMinEntreArrosages" required>
+      </label>
+    </div>
+    <div class="boutons">
+      <button type="submit" [disabled]="f.invalid">Enregistrer</button>
+      <button type="button" class="secondaire" (click)="formulaire.set(null)">Annuler</button>
+    </div>
+  </form>
+}
+
+<div class="tableau">
+  <table>
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Superficie</th>
+        <th>Seuils</th>
+        <th>Débit</th>
+        <th>Durée max.</th>
+        <th>Délai</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of parcelles(); track p.id) {
+        <tr>
+          <td>{{ p.nom }}</td>
+          <td>{{ p.superficie }} ha</td>
+          <td>{{ p.seuilHumiditeMin }} à {{ p.seuilHumiditeMax }} %</td>
+          <td>{{ p.debit }} m³/h</td>
+          <td>{{ p.dureeMaxArrosage }} min</td>
+          <td>{{ p.delaiMinEntreArrosages }} min</td>
+          <td class="actions">
+            <button class="secondaire" (click)="modifier(p)">Modifier</button>
+            <button class="danger" (click)="supprimer(p)">Supprimer</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7">Aucune parcelle. Ajoutez la première.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
