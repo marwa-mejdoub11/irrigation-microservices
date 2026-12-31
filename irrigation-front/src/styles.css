@@ -31,3 +31,8 @@ form h2 { margin: 0 0 16px; font-size: 20px; }
 label { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; font-size: 14px; }
 input, select { box-sizing: border-box; width: 100%; height: 38px; padding: 8px; border: 1px solid #aeb8a2; border-radius: 4px; background: #fff; font: inherit; }
 .boutons { display: flex; gap: 8px; margin-top: 16px; }
+/* Historique */
+td.court { white-space: nowrap; }
+.statut { padding: 2px 8px; border-radius: 4px; background: #eef0ea; white-space: nowrap; font-size: 14px; }
+.statut.EN_COURS { background: #1f6f8b; color: #fff; }
+.statut.INTERROMPUE { background: #fff3d6; color: #6b4700; }

@@ -1,0 +1,71 @@
+<div class="titre-page">
+  <h1>Historique</h1>
+  <label>Parcelle
+    <select [ngModel]="parcelleId()" (ngModelChange)="choisir($event)">
+      @for (p of parcelles(); track p.id) {
+        <option [ngValue]="p.id">{{ p.nom }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (erreur()) { <p class="message erreur">{{ erreur() }}</p> }
+
+<h2>Arrosages</h2>
+@if (actions().length) {
+  <p>Total : {{ volumeTotal() | number:'1.0-2' }} m³ en {{ actions().length }} arrosage(s).</p>
+}
+<div class="tableau">
+  <table>
+    <thead>
+      <tr>
+        <th>Début</th>
+        <th>Fin</th>
+        <th>Durée</th>
+        <th>Volume</th>
+        <th>Statut</th>
+        <th>Motif</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (a of actions(); track a.id) {
+        <tr>
+          <td class="court">{{ a.dateDebut | date:'dd/MM HH:mm:ss' }}</td>
+          <td class="court">{{ a.dateFin ? (a.dateFin | date:'dd/MM HH:mm:ss') : '–' }}</td>
+          <td class="court">{{ a.dateFin ? (a.duree | number:'1.0-1') + ' min' : '–' }}</td>
+          <td class="court">{{ a.dateFin ? (a.volumeEau | number:'1.0-2') + ' m³' : '–' }}</td>
+          <td><span class="statut" [class]="a.statut">{{ statuts[a.statut] }}</span></td>
+          <td>{{ a.motif }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6">Aucun arrosage pour cette parcelle.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<h2>Alertes de stress hydrique</h2>
+<div class="tableau">
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Capteur</th>
+        <th>Humidité</th>
+        <th>Message</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (a of alertes(); track a.id) {
+        <tr>
+          <td class="court">{{ a.dateAlerte | date:'dd/MM HH:mm:ss' }}</td>
+          <td>N° {{ a.capteurId }}</td>
+          <td>{{ a.humidite }} %</td>
+          <td>{{ a.message }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="4">Aucune alerte pour cette parcelle.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
