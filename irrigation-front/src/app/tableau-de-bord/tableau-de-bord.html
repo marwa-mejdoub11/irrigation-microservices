@@ -1,0 +1,62 @@
+<div class="titre">
+  <h1>Tableau de bord</h1>
+  @if (miseAJour(); as heure) {
+    <span>Mis à jour à {{ heure | date:'HH:mm:ss' }}</span>
+  }
+</div>
+
+@if (erreur()) {
+  <p class="message erreur">{{ erreur() }}</p>
+}
+@if (modeSecours()) {
+  <p class="message secours">
+    <strong>Mode secours.</strong>
+    Le service Capteurs ne répond pas : la dernière humidité connue est affichée.
+  </p>
+}
+
+@for (e of etats(); track e.parcelle.id) {
+  <article>
+    <header>
+      <h2>{{ e.parcelle.nom }}</h2>
+      @if (e.enCours) {
+        <span class="etat actif">Arrosage en cours</span>
+      } @else {
+        <span class="etat">Arrosage arrêté</span>
+      }
+    </header>
+
+    <div class="humidite">
+      <strong>{{ e.humidite === null ? '–' : (e.humidite | number:'1.0-1') + ' %' }}</strong>
+      <span>{{ situation(e) }}</span>
+    </div>
+
+    <div class="jauge">
+      <div class="zone" [style.left.%]="e.parcelle.seuilHumiditeMin"
+           [style.width.%]="e.parcelle.seuilHumiditeMax - e.parcelle.seuilHumiditeMin"></div>
+      @if (e.humidite !== null) {
+        <div class="repere" [style.left.%]="e.humidite"></div>
+      }
+    </div>
+    <div class="echelle">
+      <span [style.left.%]="e.parcelle.seuilHumiditeMin">min {{ e.parcelle.seuilHumiditeMin }} %</span>
+      <span [style.left.%]="e.parcelle.seuilHumiditeMax">max {{ e.parcelle.seuilHumiditeMax }} %</span>
+    </div>
+
+    <footer>
+      @if (e.dateMesure) {
+        <p>Mesure du {{ e.dateMesure | date:'dd/MM à HH:mm:ss' }}</p>
+      }
+      @if (e.enCours) {
+        <p>Démarré à {{ e.enCours.dateDebut | date:'HH:mm' }} : {{ e.enCours.motif }}</p>
+      }
+      @if (e.alerte) {
+        <p class="alerte">Dernière alerte, le {{ e.alerte.dateAlerte | date:'dd/MM à HH:mm' }} : {{ e.alerte.message }}</p>
+      }
+    </footer>
+  </article>
+} @empty {
+  @if (miseAJour()) {
+    <p>Aucune parcelle pour le moment.</p>
+  }
+}

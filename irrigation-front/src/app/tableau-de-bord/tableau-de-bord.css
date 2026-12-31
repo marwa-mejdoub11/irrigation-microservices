@@ -1,0 +1,26 @@
+.titre { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.titre span { color: #5d6b52; font-size: 14px; }
+
+.message { padding: 12px 16px; border-radius: 6px; }
+.erreur { background: #fdecea; color: #8f211d; }
+.secours { background: #fff3d6; color: #6b4700; }
+
+article { margin-top: 24px; padding: 24px; background: #fff; border: 1px solid #d9dfcf; border-radius: 8px; }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+h2 { margin: 0; font-size: 20px; }
+
+.etat { padding: 4px 12px; border-radius: 4px; background: #eef0ea; color: #4a5542; font-size: 14px; }
+.actif { background: #1f6f8b; color: #fff; }
+
+.humidite { display: flex; align-items: baseline; gap: 16px; margin: 20px 0 16px; }
+.humidite strong { font-size: 44px; line-height: 1; color: #3f5a2a; }
+
+.jauge { position: relative; height: 16px; background: #eadfcb; border-radius: 4px; }
+.zone { position: absolute; height: 100%; background: #a9bf86; }
+.repere { position: absolute; top: -6px; width: 4px; height: 28px; margin-left: -2px; background: #23301a; border-radius: 2px; transition: left 0.6s; }
+
+.echelle { position: relative; height: 24px; margin-top: 10px; font-size: 13px; color: #4a5542; }
+.echelle span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+
+footer p { margin: 8px 0 0; font-size: 14px; color: #4a5542; }
+footer .alerte { color: #8f211d; }

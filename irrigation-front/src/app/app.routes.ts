@@ -1,3 +1,8 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+import { TableauDeBord } from './tableau-de-bord/tableau-de-bord';
+
+export const routes: Routes = [
+  { path: '', component: TableauDeBord },
+  { path: '**', redirectTo: '' }
+];
