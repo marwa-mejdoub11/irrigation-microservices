@@ -1,0 +1,135 @@
+services:
+  eureka-server:
+    build: ./EurekaServer
+    ports:
+      - "9095:9095"
+    environment:
+      TZ: Africa/Tunis
+      JAVA_TOOL_OPTIONS: -Xmx256m
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/9095"]
+      interval: 10s
+      retries: 20
+
+  config-server:
+    build: ./ConfigServer
+    environment:
+      TZ: Africa/Tunis
+      JAVA_TOOL_OPTIONS: -Xmx256m
+      EUREKA_HOST: eureka-server
+      EUREKA_PREFER_IP: "true"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/9999"]
+      interval: 10s
+      retries: 20
+
+  gateway:
+    build: ./Gateway
+    restart: on-failure
+    ports:
+      - "9090:9090"
+    environment:
+      TZ: Africa/Tunis
+      JAVA_TOOL_OPTIONS: -Xmx256m
+      CONFIG_HOST: config-server
+      EUREKA_HOST: eureka-server
+      EUREKA_PREFER_IP: "true"
+    depends_on:
+      config-server:
+        condition: service_healthy
+
+  gestion-capteurs:
+    build: ./GestionCapteurs
+    restart: on-failure
+    environment:
+      TZ: Africa/Tunis
+      JAVA_TOOL_OPTIONS: -Xmx384m
+      CONFIG_HOST: config-server
+      EUREKA_HOST: eureka-server
+      EUREKA_PREFER_IP: "true"
+      MYSQL_HOST: mysql-capteurs
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    depends_on:
+      config-server:
+        condition: service_healthy
+      mysql-capteurs:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  gestion-irrigation:
+    build: ./GestionIrrigation
+    restart: on-failure
+    ports:
+      - "9092:9092"
+    environment:
+      TZ: Africa/Tunis
+      JAVA_TOOL_OPTIONS: -Xmx384m
+      CONFIG_HOST: config-server
+      EUREKA_HOST: eureka-server
+      EUREKA_PREFER_IP: "true"
+      MYSQL_HOST: mysql-irrigation
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    depends_on:
+      config-server:
+        condition: service_healthy
+      mysql-irrigation:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  front:
+    build: ./irrigation-front
+    restart: on-failure
+    ports:
+      - "4200:80"
+    depends_on:
+      - gateway
+
+  mysql-capteurs:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - donnees-capteurs:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      retries: 20
+
+  mysql-irrigation:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - donnees-irrigation:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  donnees-capteurs:
+  donnees-irrigation:
