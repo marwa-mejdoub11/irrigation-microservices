@@ -26,6 +26,7 @@ Les pourcentages sont des valeurs de démonstration. Les seuils sont réglables 
 | Gateway | 9090 | Point d'entrée unique, filtre de journalisation |
 | GestionCapteurs | 9091 | Capteurs et mesures (base `capteurs`) |
 | GestionIrrigation | 9092 | Parcelles, décisions et arrosages (base `irrigation`) |
+| irrigation-front | 4200 | Interface Angular, qui appelle uniquement la Gateway |
 
 La configuration des services est dans un dépôt séparé : [irrigation-config](https://github.com/marwa-mejdoub11/irrigation-config).
 
@@ -38,6 +39,13 @@ La configuration des services est dans un dépôt séparé : [irrigation-config]
 | Au seuil max ou au-dessus | CONSERVER | ARRETER |
 
 L'écart entre les deux seuils évite les démarrages et arrêts répétés.
+
+Deux sécurités complètent la règle :
+
+- **Arrêt automatique** : un arrosage qui dépasse la durée maximale de la parcelle est arrêté (statut `INTERROMPUE`), même si aucune mesure n'arrive plus. Contrôle toutes les 30 secondes.
+- **Délai minimal** entre deux arrosages d'une même parcelle.
+
+La règle est couverte par 6 tests unitaires (`HysteresisTest`).
 
 ## Communication
 
@@ -101,25 +109,61 @@ Quand Capteurs est indisponible :
 
 L'état du circuit est visible sur `http://localhost:9092/actuator/circuitbreakers`.
 
+## Interface
+
+| Page | Contenu |
+|---|---|
+| Tableau de bord | Humidité, seuils, arrosage en cours et dernière alerte, rafraîchis toutes les 10 secondes. Bandeau « Mode secours » si Capteurs est indisponible |
+| Parcelles | Ajout, modification, suppression |
+| Capteurs | Ajout, modification, suppression, simulation d'une mesure |
+| Historique | Arrosages, volume total et alertes par parcelle |
+
 ## Technologies
 
-Java 17, Spring Boot 4, Spring Cloud (Config, Eureka, Gateway, OpenFeign), Resilience4j, RabbitMQ, MySQL, Docker.
+Java 17, Spring Boot 4, Spring Cloud (Config, Eureka, Gateway, OpenFeign), Resilience4j, RabbitMQ, MySQL, Angular 21, Nginx, Docker.
 
-## Lancer le projet en local
+## Lancer avec Docker
 
-Prérequis : JDK 17 ou plus, MySQL sur le port 3306, Docker.
+Prérequis : Docker, JDK 17 ou plus, Node.js 24.
 
-Créer RabbitMQ (une seule fois) :
+1. Copier `.env.example` en `.env` et choisir les mots de passe (lettres et chiffres). `.env` n'est jamais envoyé sur GitHub.
+2. Construire les projets :
+
+```bat
+construire.cmd
+```
+
+3. Lancer les 9 conteneurs :
+
+```bash
+docker compose up -d --build
+```
+
+| Adresse | Contenu |
+|---|---|
+| `http://localhost:4200` | Interface |
+| `http://localhost:9095` | Eureka |
+| `http://localhost:15672` | RabbitMQ |
+
+Arrêter : `docker compose down`. Les données restent dans les volumes Docker.
+
+Chaque service a sa propre base MySQL, dans son propre conteneur. Les adresses et les mots de passe sont donnés par des variables d'environnement, avec des valeurs par défaut pour le lancement local.
+
+## Lancer en développement
+
+Prérequis : MySQL sur le port 3306 (utilisateur `root` sans mot de passe) et RabbitMQ :
 
 ```bash
 docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
 ```
 
-Les fois suivantes : `docker start rabbitmq`. Interface : `http://localhost:15672`.
+Démarrer dans cet ordre : EurekaServer, ConfigServer, Gateway, GestionCapteurs, GestionIrrigation. Puis l'interface :
 
-Démarrer dans cet ordre : EurekaServer, ConfigServer, Gateway, GestionCapteurs, GestionIrrigation.
-
-Les bases de données et les tables sont créées automatiquement au premier lancement.
+```bash
+cd irrigation-front
+npm install
+npm start
+```
 
 ## Exemples de requêtes
 
