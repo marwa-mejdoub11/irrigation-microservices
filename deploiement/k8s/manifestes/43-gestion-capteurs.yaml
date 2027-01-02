@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gestion-capteurs
+  namespace: irrigation
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gestion-capteurs
+  template:
+    metadata:
+      labels:
+        app: gestion-capteurs
+    spec:
+      enableServiceLinks: false
+      initContainers:
+        - name: attendre-les-dependances
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - until nc -z config-server 9999 && nc -z mysql-capteurs 3306 && nc -z rabbitmq 5672; do sleep 3; done
+      containers:
+        - name: gestion-capteurs
+          image: irrigation/gestion-capteurs:1.0
+          envFrom:
+            - configMapRef:
+                name: irrigation-config
+            - secretRef:
+                name: irrigation-secrets
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: -Xmx384m
+            - name: MYSQL_HOST
+              value: mysql-capteurs
+          ports:
+            - containerPort: 9091
+          startupProbe:
+            tcpSocket:
+              port: 9091
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: 9091
+          livenessProbe:
+            tcpSocket:
+              port: 9091
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gestion-capteurs
+  namespace: irrigation
+spec:
+  selector:
+    app: gestion-capteurs
+  ports:
+    - port: 9091

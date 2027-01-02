@@ -1,0 +1,12 @@
+# Adresses communes a tous les services (rien de secret ici)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: irrigation-config
+  namespace: irrigation
+data:
+  TZ: Africa/Tunis
+  CONFIG_HOST: config-server
+  EUREKA_HOST: eureka-server
+  EUREKA_PREFER_IP: "true"
+  RABBITMQ_HOST: rabbitmq

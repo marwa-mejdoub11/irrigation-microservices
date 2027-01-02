@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: irrigation
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      enableServiceLinks: false
+      initContainers:
+        - name: attendre-config-server
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z config-server 9999; do sleep 3; done"]
+      containers:
+        - name: gateway
+          image: irrigation/gateway:1.0
+          envFrom:
+            - configMapRef:
+                name: irrigation-config
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: -Xmx256m
+          ports:
+            - containerPort: 9090
+          startupProbe:
+            tcpSocket:
+              port: 9090
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: 9090
+          livenessProbe:
+            tcpSocket:
+              port: 9090
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: irrigation
+spec:
+  selector:
+    app: gateway
+  ports:
+    - port: 9090
