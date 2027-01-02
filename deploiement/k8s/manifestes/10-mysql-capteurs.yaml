@@ -1,0 +1,70 @@
+# Base du service Capteurs
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: donnees-capteurs
+  namespace: irrigation
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-capteurs
+  namespace: irrigation
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mysql-capteurs
+  template:
+    metadata:
+      labels:
+        app: mysql-capteurs
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: irrigation-secrets
+                  key: MYSQL_PASSWORD
+          ports:
+            - containerPort: 3306
+          readinessProbe:
+            tcpSocket:
+              port: 3306
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: donnees
+              mountPath: /var/lib/mysql
+              subPath: mysql
+      volumes:
+        - name: donnees
+          persistentVolumeClaim:
+            claimName: donnees-capteurs
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-capteurs
+  namespace: irrigation
+spec:
+  selector:
+    app: mysql-capteurs
+  ports:
+    - port: 3306
