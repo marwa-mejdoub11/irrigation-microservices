@@ -1,0 +1,10 @@
+# Cluster local : http://localhost:8088 mene a l'entree du cluster
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: irrigation
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8088
+        listenAddress: "127.0.0.1"
